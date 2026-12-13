@@ -241,7 +241,7 @@ function upload(out){const n=out.p.length/3,d=new Float32Array(n*10);
  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return{buf,n}}
 const newOut=()=>({p:[],n:[],c:[]});
 function unitMesh(g){const o=newOut();bake(o,g,null,[1,1,1,0]);return upload(o)}
-const MB=unitMesh(boxGeo()),MS=unitMesh(sphereGeo(1,7,10)),MC=unitMesh(cylGeo(1,1,1,10)),MK=unitMesh(cylGeo(0,1,1,10)),MO=unitMesh(octaGeo()),MH=unitMesh(cylGeo(1,1,1,6)),MT=unitMesh(cylGeo(.45,1,1,10)),MQ=unitMesh(cylGeo(0,1,1,4));
+const MB=unitMesh(boxGeo()),MS=unitMesh(sphereGeo(1,12,18)),MC=unitMesh(cylGeo(1,1,1,18)),MK=unitMesh(cylGeo(0,1,1,18)),MO=unitMesh(octaGeo()),MH=unitMesh(cylGeo(1,1,1,12)),MT=unitMesh(cylGeo(.45,1,1,16)),MQ=unitMesh(cylGeo(0,1,1,8));
 
 // ================= отрисовка =================
 let VP=M4.id(),VW=800,VH=600,DPR=1,FOV=1.0,CAMPOS=[0,5,10];
@@ -483,12 +483,16 @@ const DEF={
  shieldskel:{name:'Костяной страж',hp:84,hw:.8,spd:2.4,score:120,rr:6.5,tag:'ЩИТ',tc:'#6cc8ff',aggro:13},
  ghoul:{name:'Гуль',hp:62,hw:.7,spd:4,score:120,rr:6.5,tag:'КОНТР',tc:'#ff7a5c',aggro:18},
  ghost:{name:'Призрак',hp:48,hw:.55,spd:3,score:120,rr:10,fly:true,tag:'УКЛОН',tc:'#c58bff',aggro:20},
+ hound:{name:'Адский гончий',hp:58,hw:.66,spd:5.4,score:110,rr:7,tag:'РЫВОК',tc:'#ff9a45',aggro:21},
+ cultist:{name:'Послушник Кургана',hp:76,hw:.68,spd:2.8,score:150,rr:8,tag:'МЕТАНИЕ',tc:'#e68aff',aggro:19},
  wight:{name:'Курганный Призрак',hp:340,hw:1.3,score:1500,boss:true,hover:0,hh:2.8,aggro:30,arenaR:28,spd:4,seq:['slash','orbs','slash','charge'],rageSeq:['slash','summon','orbs','charge','slash']},
  king:{name:'Ульгор, Король Курганов',hp:800,hw:1.9,score:4000,boss:true,hover:1.3,hh:4,aggro:32,arenaR:26,spd:4,seq:['orbs','laser','charge'],rageSeq:['orbs','charge','laser','summon','orbs','charge']}};
 const TIPS={skel:'Костяки бьют после короткого замаха. Ударьте первым или отступите рывком (Shift). Удар прерывает их замах.',
  shieldskel:'Костяной страж прикрывается щитом, когда вы замахиваетесь. Зажмите удар, дождитесь щита и нажмите Финт (Shift): он раскроется.',
  ghoul:'Гуль бросается в ответ на замах. Рывок (Shift) в последний миг даёт идеальный уворот и замедляет время.',
  ghost:'Призраки уходят от замаха. Бросок клинка (Q) не уклонить, второе нажатие Q переносит вас к нему со спины.',
+ hound:'Адский гончий сначала набирает скорость и скачет прямиком. Финтом уходите в сторону и бейте по флангу.',
+ cultist:'Послушник держит дистанцию и бросает проклятые кинжалы. Закройте расстояние рывком или вихрем.',
  wight:'Курганный Призрак запоминает приёмы, которыми вы бьёте слишком часто. Чередуйте удары, броски и вихрь (E).',
  king:'Ульгор привыкает к повторам. Когда он перегреется после рывка, бейте. Лучи обходите кругом.'};
 const MOVES={strike:'Удар',heavy:'Тяжёлый',finisher:'Подсечка',throw:'Бросок',blink:'Блинк',spin:'Вихрь',slam:'Сверху'};
@@ -782,6 +786,8 @@ function updateFoe(e,dt){
     if(Math.random()<dt*.2)e.side=-e.side;if(e.cd<=0&&dist<10&&G.phase==='play'){e.st='tele';e.k='lunge';e.t=0;e.td=.55;e.ax=dx/dist;e.az=dz/dist}}
    else if(e.type==='ghost'){const rx=-dx/dist,rz=-dz/dist;walk(rx*(dist-7.2)*-1.1-rz*e.side*1.6,rz*(dist-7.2)*-1.1+rx*e.side*1.6,1);
     if(Math.random()<dt*.25)e.side=-e.side;if(e.cd<=0&&dist<17&&G.phase==='play'){e.st='tele';e.k='shoot';e.t=0;e.td=.6}}
+   else if(e.type==='hound'){walk(dx/dist,dz/dist,d.spd+(dist<5?1.4:0));if(e.cd<=0&&dist<5.8&&G.phase==='play'){e.st='tele';e.k='lunge';e.t=0;e.td=.42;e.ax=dx/dist;e.az=dz/dist}}
+   else if(e.type==='cultist'){const rx=-dx/dist,rz=-dz/dist;if(dist>6)walk(dx/dist,dz/dist,d.spd);else if(dist<4.2)walk(-dx/dist,-dz/dist,d.spd*.8);else walk(rz*e.side*.8,-rx*e.side*.8,d.spd*.35);if(Math.random()<dt*.15)e.side=-e.side;if(e.cd<=0&&dist<15&&G.phase==='play'){e.st='tele';e.k='shoot';e.t=0;e.td=.75}}
    break;
   case 'tele':
    if(e.k==='lunge'&&e.t<e.td-.15){e.ax=dx/dist;e.az=dz/dist;e.a=ang}else if(e.k!=='lunge')e.a=dampAng(e.a,ang,6,dt);
@@ -895,7 +901,9 @@ const SK={ // стили персонажей
  shieldskel:{skin:hx_('#d0c9b0'),torso:hx_('#7a6a60'),legs:hx_('#cbc4aa'),boots:hx_('#6a5c52'),ribs:true,skull:true,hat:'helm',hatCol:hx_('#8a8ea0'),eye:hx_('#6fe0ff'),lw:.6,pauld:hx_('#8a8ea0'),sword:{col:hx_('#8a8f9a'),em:0,hilt:hx_('#5a4a3a'),len:.85},wshield:hx_('#6a4a30'),sc:1.12,cloth:hx_('#3a3c5a')},
  ghoul:{skin:hx_('#8a9a80'),torso:hx_('#6a7a64'),legs:hx_('#5a4a44'),boots:hx_('#6a7a64'),hunch:.7,lw:1.1,alen:1.35,eye:hx_('#ffe86a'),hair:hx_('#2a2a24'),ghoul:true,cloth:hx_('#4a3a3a'),sc:.98},
  wight:{skin:hx_('#b8c4d8'),torso:hx_('#3c4a6a'),legs:hx_('#2e3852'),boots:hx_('#2a2e44'),ribs:true,skull:true,hat:'crown',hatCol:hx_('#8ab0e0'),eye:hx_('#8fd8ff'),lw:.8,pauld:hx_('#5a6a90'),pauldS:1.5,cape:hx_('#2a3252'),capeLen:1.6,sword:{col:hx_('#9ab8e8'),em:.7,hilt:hx_('#4a5a8a'),len:1.4},sc:1.75,belt:hx_('#8ab0e0')},
- king:{skin:hx_('#2a2230'),torso:hx_('#1c1624'),legs:hx_('#16121e'),boots:hx_('#100c16'),skull:true,hat:'horns',hatCol:hx_('#2a2030'),eye:hx_('#ff3a4a'),lw:1,pauld:hx_('#2c2236'),pauldS:1.7,cape:hx_('#4a0e22'),capeLen:2.2,sword:{col:hx_('#3a2a4a'),em:.9,hilt:hx_('#6a1830'),len:1.7},sc:2.2,belt:hx_('#7a1c34'),veins:true,ribs:false}};
+ king:{skin:hx_('#2a2230'),torso:hx_('#1c1624'),legs:hx_('#16121e'),boots:hx_('#100c16'),skull:true,hat:'horns',hatCol:hx_('#2a2030'),eye:hx_('#ff3a4a'),lw:1,pauld:hx_('#2c2236'),pauldS:1.7,cape:hx_('#4a0e22'),capeLen:2.2,sword:{col:hx_('#3a2a4a'),em:.9,hilt:hx_('#6a1830'),len:1.7},sc:2.2,belt:hx_('#7a1c34'),veins:true,ribs:false},
+ hound:{skin:hx_('#2b2529'),torso:hx_('#3a3034'),legs:hx_('#18151a'),boots:hx_('#120e12'),lw:.9,eye:hx_('#ffb02e'),hair:hx_('#171317'),hound:true,sc:1.05,ghoul:true,cloth:hx_('#2a1b22')},
+ cultist:{skin:hx_('#d1ad94'),torso:hx_('#2a1d3b'),legs:hx_('#24172e'),boots:hx_('#17101f'),robe:hx_('#3c1f56'),lw:.75,eye:hx_('#e58cff'),hat:'hood',hood:hx_('#322047'),staff:true,sc:1.02,belt:hx_('#9a6a45'),cloth:hx_('#30183e')}};
 function drawHuman(S,st){
  const sc=S.sc||1,run=st.run||0,ph=st.ph||0,fl=st.flash||0,em0=st.em||0,lw=S.lw||1,al=S.alen||1,t=G.t;
  const PP=(m,c,e=0)=>part(m,c,e+em0,fl);
@@ -1027,6 +1035,21 @@ function drawFoe(e){
  const tele=e.st==='tele'?.18+.14*sin(G.t*40):0,fl=max(w,tele),open=e.st==='open',em=open?.5+.4*sin(G.t*14):0;
  const d=DEF[e.type];
  if(e.type==='ghost'){drawGhost(e,fl)}
+ else if(e.type==='hound'){
+  const mv=e.mv||0,run=sin(e.anim*(e.st==='act'?18:8));
+  Tf.reset();Tf.t(e.x,e.y+(e.hy||0),e.z);Tf.ry(e.a);Tf.s(1.05);
+  Tf.push();Tf.t(0,1.05,0);Tf.s(.72,.42,.48);part(MSm,[.12,.09,.11],fl?.8:0,fl);Tf.pop();
+  Tf.push();Tf.t(0,1.62,.55);Tf.s(.48,.38,.42);part(MSm,[.16,.12,.14],0,fl);Tf.pop();
+  Tf.push();Tf.t(0,1.50,.92);Tf.s(.38,.24,.38);part(MSm,[.22,.16,.17]);Tf.pop();
+  for(const s of[-1,1]){Tf.push();Tf.t(s*.27,1.87,.46);Tf.rz(-s*.18);Tf.s(.12,.28,.07);part(MK,[.10,.07,.08]);Tf.pop();Tf.push();Tf.t(s*.12,1.56,.94);Tf.s(.085,.065,.05);part(MSm,[1,.55,.12],2,fl);Tf.pop()}
+  Tf.push();Tf.t(0,1.02,1.22);Tf.s(.18,.12,.28);part(MSm,[.07,.05,.07]);Tf.pop();
+  for(const s of[-1,1]){Tf.push();Tf.t(s*.42,.82,.35);Tf.rz(run*.08*s);Tf.s(.16,.62,.16);part(MC,[.12,.08,.09]);Tf.pop();Tf.push();Tf.t(s*.42,.18,.35);Tf.s(.18,.12,.22);part(MSm,[.09,.06,.07]);Tf.pop();Tf.push();Tf.t(s*.42,.82,-.35);Tf.rz(-run*.08*s);Tf.s(.16,.62,.16);part(MC,[.12,.08,.09]);Tf.pop();Tf.push();Tf.t(s*.42,.18,-.35);Tf.s(.18,.12,.22);part(MSm,[.09,.06,.07]);Tf.pop()}
+  Tf.push();Tf.t(0,1.25,-.78);Tf.ry(run*.12);Tf.rz(.45);Tf.t(0,.45,0);Tf.s(.11,.85,.11);part(MK,[.12,.08,.10]);Tf.pop();
+  glowPt(e.x,e.y+1.55,e.z,2.4,[1,.28,.08],.25); }
+ else if(e.type==='cultist'){
+  const mv=e.mv||0,S=SK.cultist;
+  drawHuman(S,{x:e.x,y:e.y,z:e.z,yaw:e.a,run:mv,ph:e.anim*7,larm:{rx:.2,eb:-.25},rarm:{rx:-.55,eb:-.25},sword:false,flash:fl,em:e.st==='tele'?.7:0});
+  glowPt(e.x,e.y+2.2,e.z,2.2,[.7,.24,1],e.st==='tele'?.45:.12)}
  else{
   const S=SK[e.type],mv=e.mv||0;let rarm={rx:-.4+sin(e.anim*5)*.25*mv,eb:-.3},larm={eb:-.3},bend=0,lean=0,kneel=0;
   const k=e.st==='tele'?clamp(e.t/e.td,0,1):0;
@@ -1058,7 +1081,8 @@ function drawNpc(n){
 
 const STEEL=[.66,.72,.82],STEELD=[.46,.52,.62],LEATH=[.4,.26,.18],CLOTH=[.72,.72,.66];
 function knightHelm(PP){
- Tf.push();Tf.t(0,.02,0);Tf.s(.5,.5,.46);PP(MB,STEEL);Tf.pop();
+ // сглаженные пластины и центральная чёткая линия визора
+ Tf.push();Tf.t(0,.02,0);Tf.s(.48,.48,.44);PP(MSm,STEEL);Tf.pop();
  Tf.push();Tf.t(0,.3,0);Tf.s(.4,.14,.38);PP(MB,STEEL);Tf.pop();Tf.push();Tf.t(0,.4,0);Tf.s(.2,.12,.3);PP(MB,STEELD);Tf.pop();
  Tf.push();Tf.t(0,.03,.24);Tf.s(.32,.07,.03);PP(MB,[.04,.04,.06]);Tf.pop();Tf.push();Tf.t(0,-.1,.24);Tf.s(.06,.22,.03);PP(MB,[.04,.04,.06]);Tf.pop();
  Tf.push();Tf.t(0,.0,-.1);Tf.s(.52,.34,.3);PP(MB,STEELD);Tf.pop();
@@ -1116,9 +1140,9 @@ function drawFem(S,st){
  // голова
  Tf.push();Tf.t(0,.76,0);
  Tf.push();Tf.s(.17,.205,.18);PP(MSm,S.skin,.2);Tf.pop();Tf.push();Tf.t(0,-.1,.03);Tf.s(.12,.1,.12);PP(MSm,S.skin,.2);Tf.pop();
- for(const s of[-1,1]){Tf.push();Tf.t(s*.065,.0,.155);Tf.s(.036,.05,.02);PP(MSm,[.12,.08,.14]);Tf.pop();Tf.push();Tf.t(s*.065,.03,.165);Tf.rz(s*.3);Tf.s(.05,.01,.01);PP(MB,[.06,.04,.08]);Tf.pop();
-  Tf.push();Tf.t(s*.1,-.06,.12);Tf.s(.04,.03,.02);PP(MSm,[1,.62,.66]);Tf.pop()}
- Tf.push();Tf.t(0,-.075,.165);Tf.s(.04,.014,.014);PP(MSm,[.85,.25,.35]);Tf.pop();
+ for(const s of[-1,1]){Tf.push();Tf.t(s*.065,.0,.155);Tf.s(.036,.05,.024);PP(MSm,[.12,.08,.14]);Tf.pop();Tf.push();Tf.t(s*.065,.035,.168);Tf.rz(s*.25);Tf.s(.052,.012,.012);PP(MB,[.06,.04,.08]);Tf.pop();Tf.push();Tf.t(s*.065,.045,.168);Tf.s(.012,.012,.012);PP(MSm,[1,1,1],1.2);Tf.pop();Tf.push();Tf.t(s*.065,.105,.15);Tf.rz(s*.12);Tf.s(.052,.012,.012);PP(MSm,[.42,.20,.14]);Tf.pop();
+  Tf.push();Tf.t(s*.1,-.06,.12);Tf.s(.044,.034,.024);PP(MSm,[1,.62,.66]);Tf.pop();Tf.push();Tf.t(s*.1,-.03,.145);Tf.s(.016,.012,.012);PP(MSm,[1,.82,.78],.15);Tf.pop()}
+ Tf.push();Tf.t(0,-.075,.165);Tf.s(.055,.018,.018);PP(MSm,[.75,.18,.30]);Tf.pop();Tf.push();Tf.t(0,-.03,.17);Tf.s(.016,.012,.012);PP(MSm,[.55,.24,.22]);Tf.pop();
  Tf.push();Tf.t(0,.04,-.03);Tf.s(.2,.19,.2);PP(MSm,S.hair);Tf.pop();
  Tf.push();Tf.t(0,.12,.07);Tf.rx(.4);Tf.s(.17,.07,.1);PP(MSm,S.hair);Tf.pop();
  for(const s of[-1,1]){Tf.push();Tf.t(s*.17,-.09,.04);Tf.s(.05,.2,.07);PP(MSm,S.hair);Tf.pop()}
@@ -1239,7 +1263,7 @@ function tryRevive(){
  toast('Мирель поднимает вас на ноги. Второго раза не будет до привала',3.4);beep(440,.5,'triangle',.1);MD.pt=0;return true}
 function fallRespawn(){const p=P;p.x=p.cp.x;p.z=p.cp.z;p.y=groundY(p.x,p.z)+.5;p.vy=0;p.vx=p.vz=0;p.hp-=8;p.iframes=1.5;p.act='free';label(p.x,p.y+2,p.z,'-8 падение','#ff5d7a',16);streamChunks(p.x,p.z,true);if(p.hp<=0)die()}
 // ---- события ----
-const RAID={id:'raid',x:0,z:-3,types:['skel','skel','skel','skel'],alive:false,cleared:false,left:0,hot:true,ring:13,gate:()=>G.raid&&!RAID.cleared,onClear(){G.raid=false;
+const RAID={id:'raid',x:0,z:-3,types:['skel','skel','hound','shieldskel','cultist','skel'],alive:false,cleared:false,left:0,hot:true,ring:13,gate:()=>G.raid&&!RAID.cleared,onClear(){G.raid=false;
  say([{w:O_,t:'Нежить пришла за осколком. Деревня больше не безопасна, Эрдан.'},{w:O_,t:'Зайди в «Три фонаря»: Мирель знает северные тропы лучше всех. А я догоню вас у Старого моста.'}],()=>setStage(2))}};
 CAMPS.push(RAID);
 CAMPS.push({id:'wight',x:BM.x+12,z:BM.z,types:['wight'],alive:false,cleared:false,left:0,gate:()=>G.stage===8,onClear(){
@@ -1508,7 +1532,7 @@ jz.addEventListener('pointerup',endJoy);jz.addEventListener('pointercancel',endJ
 let phoneMode=false;
 function setPhone(on){phoneMode=on;document.body.classList.toggle('phone',on);$('phoneBtn').textContent=on?'Телефон: вкл':'Телефон: выкл';$('phoneBtn').classList.toggle('on',on);
  try{localStorage.setItem('sd3d-phone',on?'1':'0')}catch(e){}joy.x=joy.y=0;input.atk=false;input.vortex=false;resize()}
-function resize(){const r=$('stage').getBoundingClientRect();VW=max(1,r.width);VH=max(1,r.height);DPR=min(devicePixelRatio||1,phoneMode?1.5:2);
+function resize(){const r=$('stage').getBoundingClientRect();VW=max(1,r.width);VH=max(1,r.height);DPR=min(devicePixelRatio||1,phoneMode?1.75:2.5);
  cvGL.width=Math.round(VW*DPR);cvGL.height=Math.round(VH*DPR);cvOV.width=Math.round(VW*DPR);cvOV.height=Math.round(VH*DPR)}
 function init(){
  let saved=null;try{saved=localStorage.getItem('sd3d-phone')}catch(e){}
