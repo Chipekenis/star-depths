@@ -1623,7 +1623,7 @@ function shadowPass(ex,ez){
  const v=M4.look(cx+L[0]*70,cy+L[1]*70,cz+L[2]*70,cx,cy,cz);
  SM.LVP=M4.mul(M4.ortho(-H,H,-H,H,1,160),v);
  gl.bindFramebuffer(gl.FRAMEBUFFER,SM.fb);gl.viewport(0,0,SM.size,SM.size);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- SPASS=true;gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
+ SPASS=true;useProg(SHP);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
  for(const c of chunks.values()){if(hypot(c.x0+CH/2-cx,c.z0+CH/2-cz)<H*1.15+CH*.7)drawLit(c.m,I4,_lit,0,0)}
  if(hypot(BR.cx-cx,-220-cz)<H*2)drawLit(bridgeOn?BRIDGE:BRIDGE_B,I4,_lit,0,0);
  drawHero();
